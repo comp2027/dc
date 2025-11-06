@@ -1,0 +1,47 @@
+% Linear block codes - Coding and decoding using Syndrome Table
+
+
+clc clear all close all
+% 1. USER INPUT FOR CODE PARAMETERS
+k = input('Enter the number of message bits (k): '); n = input('Enter the number of code bits (n): ');
+r = n - k; % Number of parity bits
+% 2. CONSTRUCT PARITY MATRIX P AND GENERATOR MATRIX G
+disp('Enter the Parity matrix P (k x r, where r=n-k):'); P = zeros(k, r);
+for i = 1:k for j = 1:r
+P(i, j) = input(['P(', num2str(i), ',', num2str(j), '): ']); end
+end
+% Construct Generator Matrix G = [I_k | P] (Systematic Form) G = [eye(k) P];
+disp('Generator Matrix G:'); disp(G);
+% 3. ENCODING (Generate All Codewords) d = 0:(2^k - 1);
+ 
+db = dec2bin(d);
+% Convert message vectors from char to numerical matrix dbb = zeros(2^k, k);
+for i = 1:2^k for j = 1:k
+dbb(i, j) = str2double(db(i, j)); end
+end
+% Calculate all codewords c = u * G (mod 2) c = rem(dbb * G, 2);
+% wt = sum(c, 2); % Hamming weights (optional)
+% 4. DECODING SETUP
+% Construct Parity-Check Matrix H = [P^T | I_r] H = [P' eye(r)];
+disp('Parity-Check Matrix H:'); disp(H);
+% Generate Syndrome Decoding Table (Standard Array Coset Leaders)
+% NOTE: This requires MATLAB's Communications Toolbox trt = syndtable(H);
+% 5. DECODING PROCESS
+disp('	');
+disp('DECODING PROCESS');
+recd = zeros(1, n);
+ 
+disp(['Enter received vector (1 x ', num2str(n), ' binary vector):']); for i = 1:n
+recd(1, i) = input(''); end
+% Calculate Syndrome: s = r * H^T (mod 2) syndrome = rem(recd * H', 2);
+syndrome_de = bi2de(syndrome, 'left-msb'); % Convert binary syndrome to decimal index
+disp(['Syndrome (binary) = ', num2str(syndrome)]);
+disp(['Syndrome (decimal index) = ', num2str(syndrome_de)]);
+% Look up Correction Vector (Coset Leader)
+% The syndrome index is (syndrome_de + 1) because MATLAB arrays start at 1 corrvect = trt(1 + syndrome_de, :);
+disp('Correction Vector (Error Pattern):'); disp(corrvect);
+% Compute the corrected codeword: c' = r + e (mod 2) correctedcode = rem(corrvect + recd, 2); disp('Corrected Codeword:');
+disp(correctedcode);
+% Extracted Message
+message = correctedcode(1:k); disp('Extracted Message (Info Bits):'); disp(message);
+ 

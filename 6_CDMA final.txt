@@ -1,0 +1,73 @@
+clc;
+clear all;
+close all;
+% Generation of Random Bits
+r = round(rand(1,20));
+disp('Random Bit Sequence:');
+disp(r);
+% Chip Pattern for station A, B and C
+a_one  = [ 1 -1 -1  1 -1  1];
+a_zero = -1 * a_one;
+
+b_one  = [ 1  1 -1 -1  1  1];
+b_zero = -1 * b_one;
+
+c_one  = [ 1  1 -1  1  1 -1];
+c_zero = -1 * c_one;
+
+% Random Allotment of bits to stations A,B and C
+cdma_seq = [];
+station_id = [];   % Keep track of which station sent the bit
+bit_val = [];      % Keep track of actual transmitted bit
+
+for counter = 1:20
+    station = randi([1 3]); % Randomly pick Station A/B/C
+    station_id = [station_id station];
+    bit_val = [bit_val r(counter)];
+    
+    switch station
+        case 1 % Station A
+            if r(counter) == 0
+                cdma_seq = [cdma_seq a_zero];
+            else
+                cdma_seq = [cdma_seq a_one];
+            end
+        case 2 % Station B
+            if r(counter) == 0
+                cdma_seq = [cdma_seq b_zero];
+            else
+                cdma_seq = [cdma_seq b_one];
+            end
+        case 3 % Station C
+            if r(counter) == 0
+                cdma_seq = [cdma_seq c_zero];
+            else
+                cdma_seq = [cdma_seq c_one];
+            end
+    end
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   Decoding the Signal
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+cntr = 0;
+disp('--- Decoding Process ---')
+for selector = 1:6:120
+    cntr = cntr + 1;
+    temp = cdma_seq(selector:selector+5); % 6-chip block
+    
+    result1 = dot(a_one,temp);
+    result2 = dot(b_one,temp);
+    result3 = dot(c_one,temp);
+    
+    disp(['Correlation Results (bit ' num2str(cntr) '):']);
+    disp(['A: ' num2str(result1) ', B: ' num2str(result2) ', C: ' num2str(result3)]);
+    
+    if abs(result1) == 6
+        fprintf('The bit # %d is from Station A (bit = %d)\n', cntr, (result1==6));
+    elseif abs(result2) == 6
+        fprintf('The bit # %d is from Station B (bit = %d)\n', cntr, (result2==6));
+    elseif abs(result3) == 6
+        fprintf('The bit # %d is from Station C (bit = %d)\n', cntr, (result3==6));
+    end
+end
